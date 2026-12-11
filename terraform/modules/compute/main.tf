@@ -29,6 +29,9 @@ resource "aws_launch_template" "app" {
       Name = "ha-webapp-instance"
     }
   }
+  iam_instance_profile {
+    name = aws_iam_instance_profile.app.name
+  }
 }
 resource "aws_autoscaling_group" "app" {
   name                = "ha-webapp-asg"
@@ -41,6 +44,7 @@ resource "aws_autoscaling_group" "app" {
   launch_template {
     id      = aws_launch_template.app.id
     version = "$Latest"
+
   }
 
   tag {
@@ -51,4 +55,5 @@ resource "aws_autoscaling_group" "app" {
 
 
 }
+
 

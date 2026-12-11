@@ -16,6 +16,7 @@ module "compute" {
   public_subnet_ids     = module.networking.public_subnet_ids
   alb_security_group_id = module.security.alb_security_group_id
   vpc_id                = module.networking.vpc_id
+  database_secret_arn   = module.database.master_secret_arn
 }
 
 module "database" {
@@ -31,3 +32,10 @@ module "monitoring" {
   alb_arn_suffix          = module.compute.alb_arn_suffix
   target_group_arn_suffix = module.compute.target_group_arn_suffix
 }
+
+module "frontend" {
+  source = "./modules/frontend"
+
+  alb_dns_name = module.compute.alb_dns_name
+}
+

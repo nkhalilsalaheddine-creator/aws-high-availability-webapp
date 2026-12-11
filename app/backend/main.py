@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -8,7 +8,9 @@ from database import Base, SessionLocal, engine
 from models import Task
 from schemas import TaskCreate, TaskResponse, TaskUpdate
 
+
 app = FastAPI(title="HA Web Application")
+api = APIRouter(prefix="/api")
 
 app.add_middleware(
     CORSMiddleware,
@@ -38,12 +40,12 @@ def health():
     return {"status": "healthy"}
 
 
-@app.get("/tasks", response_model=list[TaskResponse])
+@api.get("/tasks", response_model=list[TaskResponse])
 def get_tasks(db: Session = Depends(get_db)):
     return db.query(Task).all()
 
 
-@app.post("/tasks", response_model=TaskResponse)
+@api.post("/tasks", response_model=TaskResponse)
 def create_task(task: TaskCreate, db: Session = Depends(get_db)):
     new_task = Task(title=task.title)
     db.add(new_task)
@@ -52,7 +54,7 @@ def create_task(task: TaskCreate, db: Session = Depends(get_db)):
     return new_task
 
 
-@app.patch("/tasks/{task_id}/complete", response_model=TaskResponse)
+@api.patch("/tasks/{task_id}/complete", response_model=TaskResponse)
 def complete_task(task_id: int, db: Session = Depends(get_db)):
     task = db.query(Task).filter(Task.id == task_id).first()
 
@@ -66,7 +68,7 @@ def complete_task(task_id: int, db: Session = Depends(get_db)):
     return task
 
 
-@app.delete("/tasks/{task_id}")
+@api.delete("/tasks/{task_id}")
 def delete_task(task_id: int, db: Session = Depends(get_db)):
     task = db.query(Task).filter(Task.id == task_id).first()
 
@@ -79,7 +81,7 @@ def delete_task(task_id: int, db: Session = Depends(get_db)):
     return {"message": "Task deleted successfully"}
 
 
-@app.put("/tasks/{task_id}", response_model=TaskResponse)
+@api.put("/tasks/{task_id}", response_model=TaskResponse)
 def update_task(task_id: int, task_update: TaskUpdate, db: Session = Depends(get_db)):
     task = db.query(Task).filter(Task.id == task_id).first()
 
@@ -104,3 +106,5 @@ def readiness():
         return {"status": "ready", "database": "connected"}
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Database unavailable")
+
+app.include_router(api)

@@ -1,3 +1,4 @@
+
 import sys
 from pathlib import Path
 
@@ -52,24 +53,24 @@ def test_health(client):
 
 
 def test_create_and_list_tasks(client):
-    response = client.post("/tasks", json={"title": "Test task"})
+    response = client.post("/api/tasks", json={"title": "Test task"})
     assert response.status_code == 200
     assert response.json()["title"] == "Test task"
 
-    response = client.get("/tasks")
+    response = client.get("/api/tasks")
     assert len(response.json()) == 1
 
 
 def test_empty_title_rejected(client):
-    response = client.post("/tasks", json={"title": "   "})
+    response = client.post("/api/tasks", json={"title": "   "})
     assert response.status_code == 422
 
 
 def test_update_task(client):
-    task = client.post("/tasks", json={"title": "Old title"}).json()
+    task = client.post("/api/tasks", json={"title": "Old title"}).json()
 
     response = client.put(
-        f"/tasks/{task['id']}",
+        f"/api/tasks/{task['id']}",
         json={"title": "New title"},
     )
 
@@ -78,24 +79,24 @@ def test_update_task(client):
 
 
 def test_complete_task(client):
-    task = client.post("/tasks", json={"title": "Test task"}).json()
+    task = client.post("/api/tasks", json={"title": "Test task"}).json()
 
-    response = client.patch(f"/tasks/{task['id']}/complete")
+    response = client.patch(f"/api/tasks/{task['id']}/complete")
 
     assert response.status_code == 200
     assert response.json()["completed"] is True
 
 
 def test_delete_task(client):
-    task = client.post("/tasks", json={"title": "Test task"}).json()
+    task = client.post("/api/tasks", json={"title": "Test task"}).json()
 
-    response = client.delete(f"/tasks/{task['id']}")
+    response = client.delete(f"/api/tasks/{task['id']}")
 
     assert response.status_code == 200
-    assert client.get("/tasks").json() == []
+    assert client.get("/api/tasks").json() == []
 
 
 def test_nonexistent_task(client):
-    response = client.delete("/tasks/999")
+    response = client.delete("/api/tasks/999")
 
     assert response.status_code == 404
