@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from database import Base, SessionLocal, engine
+from database import SessionLocal, engine
 from models import Task
 from schemas import TaskCreate, TaskResponse, TaskUpdate
 
@@ -20,8 +20,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-if engine:
-    Base.metadata.create_all(bind=engine)
+
 
 
 def get_db():
