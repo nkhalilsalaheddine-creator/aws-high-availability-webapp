@@ -18,6 +18,11 @@ resource "aws_launch_template" "app" {
   image_id      = data.aws_ami.amazon_linux.id
   instance_type = "t3.micro"
 
+  user_data = base64encode(templatefile("${path.module}/user_data.sh.tftpl", {
+    app_secret_arn = var.app_secret_arn
+    aws_region     = "eu-west-1"
+  }))
+
   vpc_security_group_ids = [
     var.app_security_group_id
   ]
@@ -32,12 +37,13 @@ resource "aws_launch_template" "app" {
   iam_instance_profile {
     name = aws_iam_instance_profile.app.name
   }
+
 }
 resource "aws_autoscaling_group" "app" {
   name                = "ha-webapp-asg"
-  min_size            = 2
+  min_size            = 0
   max_size            = 4
-  desired_capacity    = 2
+  desired_capacity    = 0
   target_group_arns   = [aws_lb_target_group.app.arn]
   vpc_zone_identifier = var.app_subnet_ids
 

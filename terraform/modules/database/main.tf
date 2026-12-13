@@ -34,3 +34,7 @@ resource "aws_db_instance" "main" {
     Name = "ha-webapp-postgres"
   }
 }
+resource "aws_secretsmanager_secret" "app" {
+  name        = "ha-webapp/database/app"
+  description = "Database credentials for the FastAPI application"
+}

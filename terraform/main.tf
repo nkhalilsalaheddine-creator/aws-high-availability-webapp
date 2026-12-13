@@ -16,7 +16,7 @@ module "compute" {
   public_subnet_ids     = module.networking.public_subnet_ids
   alb_security_group_id = module.security.alb_security_group_id
   vpc_id                = module.networking.vpc_id
-  database_secret_arn   = module.database.master_secret_arn
+  app_secret_arn        = module.database.app_secret_arn
 }
 
 module "database" {

@@ -22,7 +22,7 @@ resource "aws_iam_role_policy" "secrets" {
     Statement = [{
       Effect   = "Allow"
       Action   = ["secretsmanager:GetSecretValue"]
-      Resource = var.database_secret_arn
+      Resource = var.app_secret_arn
     }]
   })
 }

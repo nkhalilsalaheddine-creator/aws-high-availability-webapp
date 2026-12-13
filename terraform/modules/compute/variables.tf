@@ -20,7 +20,7 @@ variable "vpc_id" {
   description = "VPC ID for the ALB target group"
   type        = string
 }
-variable "database_secret_arn" {
-  description = "ARN of the RDS master credentials secret"
+variable "app_secret_arn" {
+  description = "ARN of the application database credentials secret"
   type        = string
 }
